@@ -1,6 +1,6 @@
 ---
 name: foxybalance-cli
-description: Use the FoxyBalance CLI (fb) to manage balances, transactions, bills, and transaction-bill matching. Use when the user wants to view balance summaries, list/create/update/delete transactions, manage recurring bills, or match transactions to bills.
+description: Use the FoxyBalance CLI (fb) to manage balances, transactions, recurring transactions, and transaction matching. Use when the user wants to view balance summaries, list/create/update/delete transactions, manage recurring transactions, or match transactions to recurring transactions.
 ---
 
 # FoxyBalance CLI
@@ -28,17 +28,18 @@ fb transactions update <id-or-link> [--name "..."] [--amount "..."] [--date yyyy
 fb transactions delete <id-or-link> [--force/-f]
 fb transactions import --file <path.csv> [--format capital-one] [--json]
 
-# Bills
-fb bills list [--active] [--json]
-fb bills view <id-or-link> [--json]
-fb bills create --name "..." --amount "..." --week-of-month N --day-of-week N [--json]
-fb bills update <id-or-link> [--name "..."] [--amount "..."] [--week-of-month N] [--day-of-week N] [--json]
-fb bills delete <id-or-link> [--force/-f]
-fb bills toggle <id-or-link> [--json]
+# Recurring Transactions
+fb recurring-transactions list [--active] [--json]
+fb recurring-transactions view <id-or-link> [--json]
+fb recurring-transactions create --name "..." --amount "..." --week-of-month N --day-of-week N [--type bill|income] [--json]
+fb recurring-transactions update <id-or-link> [--name "..."] [--amount "..."] [--week-of-week N] [--day-of-week N] [--type bill|income] [--json]
+fb recurring-transactions delete <id-or-link> [--force/-f]
+fb recurring-transactions toggle <id-or-link> [--json]
 
 # Matching
 fb match suggestions [--json]
-fb match execute --transaction-id <tx-id-or-link> --bill-id <bill-id-or-link> [--json]
+fb match execute --transaction-id <tx-id-or-link> --recurring-transaction-id <rt-id-or-link> [--json]
+```
 
 ## Command Details
 
@@ -116,51 +117,53 @@ Output includes a "Link" column showing the self link href for each transaction.
 - `--format capital-one`: Import format (default: capital-one)
 - `--json`: Output as JSON (includes HATEOAS links)
 
-### Bills
+### Recurring Transactions
 
-**`fb bills list`** - List recurring bills
-- `--active`: Show only active bills
+**`fb recurring-transactions list`** - List recurring transactions
+- `--active`: Show only active recurring transactions
 - `--json`: Output as JSON (includes HATEOAS links)
 
-Output includes a "Link" column showing the self link href for each bill.
+Output includes "Type", "Week", "Day", "Active", and "Link" columns. The "Type" column shows Bill or Income.
 
-**`fb bills view <id-or-link>`** - View a single recurring bill
-- `<id-or-link>`: Bill ID or HATEOAS link href (required)
+**`fb recurring-transactions view <id-or-link>`** - View a single recurring transaction
+- `<id-or-link>`: Recurring transaction ID or HATEOAS link href (required)
 - `--json`: Output as JSON (includes HATEOAS links)
 
-**`fb bills create`** - Create a new recurring bill
-- `--name`: Bill name (prompts if not provided)
-- `--amount`: Bill amount (e.g., "50.00") (prompts if not provided)
+**`fb recurring-transactions create`** - Create a new recurring transaction
+- `--name`: Recurring transaction name (prompts if not provided)
+- `--amount`: Amount (e.g., "50.00") (prompts if not provided)
 - `--week-of-month 1-4`: Week of month (prompts if not provided)
 - `--day-of-week 0-6`: Day of week (0=Sunday through 6=Saturday) (prompts if not provided)
+- `--type bill|income`: Transaction type (default: bill). Bill generates debit transactions; income generates credit transactions.
 - `--json`: Output as JSON (includes HATEOAS links)
 
-**`fb bills update <id-or-link>`** - Update an existing recurring bill
-- `<id-or-link>`: Bill ID or HATEOAS link href (required)
-- `--name`: Bill name
-- `--amount`: Bill amount
+**`fb recurring-transactions update <id-or-link>`** - Update an existing recurring transaction
+- `<id-or-link>`: Recurring transaction ID or HATEOAS link href (required)
+- `--name`: Recurring transaction name
+- `--amount`: Recurring transaction amount
 - `--week-of-month 1-4`: Week of month
 - `--day-of-week 0-6`: Day of week
+- `--type bill|income`: Transaction type
 - `--json`: Output as JSON (includes HATEOAS links)
 
-**`fb bills delete <id-or-link>`** - Delete a recurring bill
-- `<id-or-link>`: Bill ID or HATEOAS link href (required)
+**`fb recurring-transactions delete <id-or-link>`** - Delete a recurring transaction
+- `<id-or-link>`: Recurring transaction ID or HATEOAS link href (required)
 - `--force` / `-f`: Skip confirmation prompt
 
-**`fb bills toggle <id-or-link>`** - Toggle a bill's active status
-- `<id-or-link>`: Bill ID or HATEOAS link href (required)
+**`fb recurring-transactions toggle <id-or-link>`** - Toggle a recurring transaction's active status
+- `<id-or-link>`: Recurring transaction ID or HATEOAS link href (required)
 - `--json`: Output as JSON (includes HATEOAS links)
 
 ### Matching
 
-**`fb match suggestions`** - List transaction-bill match suggestions
+**`fb match suggestions`** - List transaction match suggestions
 - `--json`: Output as JSON (includes HATEOAS links)
 
 Output includes a "Match Link" column showing the execute-match link href for each suggestion.
 
-**`fb match execute`** - Match a transaction to a recurring bill
+**`fb match execute`** - Match a transaction to a recurring transaction
 - `--transaction-id <tx-id-or-link>`: Transaction ID or HATEOAS link href (required, must resolve to positive ID)
-- `--bill-id <bill-id-or-link>`: Bill ID or HATEOAS link href (required, must resolve to positive ID)
+- `--recurring-transaction-id <rt-id-or-link>`: Recurring transaction ID or HATEOAS link href (required, must resolve to positive ID)
 - `--json`: Output as JSON (includes HATEOAS links)
 
 ## Usage Patterns
@@ -235,39 +238,44 @@ fb transactions delete 12345 --force
 fb transactions import --file /path/to/transactions.csv --format capital-one
 ```
 
-### List all recurring bills
+### List all recurring transactions
 ```bash
-fb bills list
+fb recurring-transactions list
 ```
 
-### List only active bills
+### List only active recurring transactions
 ```bash
-fb bills list --active
+fb recurring-transactions list --active
 ```
 
-### View a specific bill
+### View a specific recurring transaction
 ```bash
-fb bills view 42
+fb recurring-transactions view 42
 ```
 
-### Create a new recurring bill
+### Create a new recurring transaction
 ```bash
-fb bills create --name "Rent" --amount "1500.00" --week-of-month 1 --day-of-week 0
+fb recurring-transactions create --name "Rent" --amount "1500.00" --week-of-month 1 --day-of-week 0
 ```
 
-### Update a bill
+### Create a recurring income transaction
 ```bash
-fb bills update 42 --name "Monthly Rent" --amount "1600.00"
+fb recurring-transactions create --name "Paycheck" --amount "2500.00" --week-of-month 1 --day-of-week 0 --type income
 ```
 
-### Toggle bill active status
+### Update a recurring transaction
 ```bash
-fb bills toggle 42
+fb recurring-transactions update 42 --name "Monthly Rent" --amount "1600.00"
 ```
 
-### Delete a bill
+### Toggle recurring transaction active status
 ```bash
-fb bills delete 42 --force
+fb recurring-transactions toggle 42
+```
+
+### Delete a recurring transaction
+```bash
+fb recurring-transactions delete 42 --force
 ```
 
 ### Get match suggestions
@@ -277,7 +285,7 @@ fb match suggestions
 
 ### Execute a match
 ```bash
-fb match execute --transaction-id 12345 --bill-id 42
+fb match execute --transaction-id 12345 --recurring-transaction-id 42
 ```
 
 ### View a transaction using a HATEOAS link
@@ -298,15 +306,15 @@ fb transactions update /api/v1/transactions/12345 --name "Updated Name"
 fb transactions delete /api/v1/transactions/12345 --force
 ```
 
-### Toggle a bill using a HATEOAS link
+### Toggle a recurring transaction using a HATEOAS link
 ```bash
-fb bills toggle /api/v1/bills/42
+fb recurring-transactions toggle /api/v1/bills/42
 ```
 
 ### Execute a match using HATEOAS links
 ```bash
 # Links from match suggestions output can be passed directly
-fb match execute --transaction-id /api/v1/transactions/12345 --bill-id /api/v1/bills/42
+fb match execute --transaction-id /api/v1/transactions/12345 --recurring-transaction-id /api/v1/bills/42
 ```
 
 ### Get JSON output with HATEOAS links
@@ -322,9 +330,11 @@ fb balance view --json
 - JSON output is available via `--json` flag and includes full HATEOAS links (HAL+JSON format with `data`, `links`, and `embedded` fields)
 - Human-readable output includes HATEOAS links: list views show a "Link" column, detail views show a "Links:" section
 - Commands accepting `<id-or-link>` arguments accept both numeric IDs and HATEOAS link hrefs from API responses
-- `--transaction-id` and `--bill-id` on `match execute` accept both numeric IDs and HATEOAS link hrefs (IDs are extracted from link hrefs automatically)
+- `--transaction-id` and `--recurring-transaction-id` on `match execute` accept both numeric IDs and HATEOAS link hrefs (IDs are extracted from link hrefs automatically)
 - Confirmation prompts are used for destructive operations unless `--force` is specified
 - Date format is `yyyy-MM-dd`
 - Day of week: 0=Sunday, 1=Monday, 2=Tuesday, 3=Wednesday, 4=Thursday, 5=Friday, 6=Saturday
 - Week of month: 1-4
 - Transaction types: debit, credit, check
+- Recurring transaction types: bill (generates debit/bill transactions), income (generates credit transactions). Default is bill.
+- The `recurring-transactions` command replaces the former `bills` command. API endpoints remain at `/api/v1/bills` for backward compatibility.
