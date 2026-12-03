@@ -346,6 +346,7 @@ token
 .gemini/
 .opencode/
 .agents/
+.omp/
 CLAUDE.md
 AGENTS.md
 
