@@ -6,6 +6,7 @@ secrets.fish
 .secrets
 .secrets.fish
 *secret*
+*.lock
 
 # History files (nushell, fish, bash, etc.)
 history.txt
