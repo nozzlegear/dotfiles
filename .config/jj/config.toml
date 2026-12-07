@@ -11,7 +11,6 @@ behavior = "keep"
 backend = "gpg"
 
 [git]
-sign-on-push = true
 # Allows code forges to extract change-ids from commits, and allows jj to track changes across force pushes
 write-change-id-header = true
 
@@ -83,6 +82,7 @@ separate(" ",
 """
 
 [revsets]
+git-sign-on-push = "~signed() & mine()"
 # By default, show all my current stacks of work.
 log = 'stack(mine() | @) | trunk() | @'
 
