@@ -11,11 +11,18 @@ local function root_dir_from(...)
     end
 end
 
--- Native .NET server binaries (SharpLsp sidecars, fsautocomplete's apphost) use
--- hostfxr to locate the .NET SDK; Homebrew's layout is not a registered install
--- location, so SDK discovery fails without DOTNET_ROOT and project loading fails
--- with "Could not load file or assembly 'Microsoft.Build.Framework'". cmd_env is
--- the documented ClientConfig field for spawn-time environment variables.
+-- Native .NET server binaries (SharpLsp sidecars, fsautocomplete's dotnet-tool
+-- apphost) use hostfxr to locate the runtime, and SharpLsp's sidecar shells out
+-- to `dotnet` for MSBuild restore. init.lua pins DOTNET_ROOT, DOTNET_HOST_PATH
+-- and PATH to dotnetup before this module loads; the same values are handed to
+-- the servers explicitly so their children do not resolve a different muxer
+-- from the environment they inherit.
+-- cmd_env is the documented ClientConfig field for spawn-time variables.
+local dotnet_env = {
+    DOTNET_ROOT = vim.env.DOTNET_ROOT,
+    DOTNET_HOST_PATH = vim.env.DOTNET_HOST_PATH,
+    PATH = vim.env.PATH,
+}
 
 -- Server names must match nvim-lspconfig's lsp/<name>.lua definitions exactly;
 -- an unknown name resolves to a config with nil cmd and silently never attaches.
@@ -75,15 +82,18 @@ vim.lsp.config['docker_language_server'] = {
 
 vim.lsp.config['sharplsp'] = {
     cmd = { "/Users/nozzlegear/opt/sharplsp/sharplsp" },
-    cmd_env = { DOTNET_ROOT = "/opt/homebrew/opt/dotnet/libexec" },
+    cmd_env = dotnet_env,
     root_dir = root_dir_from("*.sln", "*.slnx", "*.csproj", "*.fsproj"),
     filetypes = { "csharp", "cs", "csproj", "razor" },
     capabilities = require("cmp_nvim_lsp").default_capabilities(),
 }
 
+-- fsautocomplete is a dotnetup-managed global tool (dotnet tool install -g
+-- fsautocomplete), installed outside mason so it tracks the same SDK as the
+-- dotnetup-managed `dotnet` rather than a Homebrew one.
 vim.lsp.config['fsautocomplete'] = {
-    cmd = { "/Users/nozzlegear/.local/share/nvim/mason/bin/fsautocomplete" },
-    cmd_env = { DOTNET_ROOT = "/opt/homebrew/opt/dotnet/libexec" },
+    cmd = { "/Users/nozzlegear/.dotnet/tools/fsautocomplete" },
+    cmd_env = dotnet_env,
     root_dir = root_dir_from("*.sln", "*.slnx", "*.fsproj"),
     filetypes = { "fsharp", "fsx", "fsi", "fsproj" },
     capabilities = require("cmp_nvim_lsp").default_capabilities(),
