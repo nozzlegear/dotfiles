@@ -99,3 +99,5 @@
 	smudge = cat
 [gpg "ssh"]
 	defaultKeyCommand = /Users/nozzlegear/.local/bin/git-signing-key
+[git-bug]
+    git-transport = git
