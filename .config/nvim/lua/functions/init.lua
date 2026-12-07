@@ -6,4 +6,5 @@ require("functions.buf_picker")
 require("functions.char_search")
 require("functions.apfel")
 require("functions.global_yank")
+require("functions.lsp_status").setup()
 
