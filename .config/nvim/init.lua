@@ -1,6 +1,14 @@
 -- Source the original vim config file until it's been migrated to lua
 vim.cmd("source ~/.nvimrc")
 
+-- Persist undo history per file in ~/.local/state/nvim/undo, so buffer contents
+-- stay recoverable (via g+/redo) even after the file is deleted or nvim restarts
+vim.opt.undofile = true
+
+-- Persist yank registers in shada; the default <50 silently skips registers
+-- with more than 50 lines, which loses big yanks across sessions
+vim.opt.shada = "!,'100,<10000,s10,h,r/tmp/,r/private/"
+
 -- Plugins required here are loaded from the lua folder
 require("plugins")
 require("econfig")
@@ -8,6 +16,29 @@ require("filetypes")
 require("functions")
 require("plugin-configs.treesitter-highlighting")
 require("plugin-configs.treesitter-custom-parsers")
+
+-- dotnetup owns the .NET SDKs (see ~/.config/fish/conf.d/dotnetup.fish), but
+-- nvim inherits whatever environment started it: a long-lived tmux server or a
+-- shell whose startup files put /opt/homebrew first makes a bare `dotnet`
+-- resolve to Homebrew's muxer, which only knows its own SDKs. SDK-pinned repos
+-- then fail restore with "A compatible .NET SDK was not found" even though
+-- DOTNET_ROOT points at dotnetup. Pin the muxer for everything nvim spawns:
+-- :! commands, LSP servers, and the sidecars and MSBuild processes below them.
+vim.env.DOTNET_ROOT = "/Users/nozzlegear/Library/Application Support/dotnetup/dotnet"
+vim.env.DOTNET_HOST_PATH = vim.env.DOTNET_ROOT .. "/dotnet"
+do
+    local path = vim.split(vim.env.PATH or "", ":", { plain = true })
+    for _, dir in ipairs({ "/Users/nozzlegear/.dotnetup", vim.env.DOTNET_ROOT }) do
+        for i = #path, 1, -1 do
+            if path[i] == dir then
+                table.remove(path, i)
+            end
+        end
+        table.insert(path, 1, dir)
+    end
+    vim.env.PATH = table.concat(path, ":")
+end
+
 require("lspconfigs")
 require("autocmds")
 require("keybinds")
