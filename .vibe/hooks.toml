@@ -1,0 +1,23 @@
+[[hooks]]
+name = "container-preference"
+type = "pre_tool"
+match = "re:bash|process_start"
+strict = true
+command = "python3 ~/.vibe/hooks/container-preference.py"
+description = "On macOS with Apple's container CLI, block podman/docker in favor of container"
+
+[[hooks]]
+name = "jj-preference"
+type = "pre_tool"
+match = "re:bash|process_start"
+strict = true
+command = "python3 ~/.vibe/hooks/jj-preference.py"
+description = "Inside a jj repository, block git commands in favor of jj"
+
+[[hooks]]
+name = "pip-uv-preference"
+type = "pre_tool"
+match = "re:bash|process_start"
+strict = true
+command = "python3 ~/.vibe/hooks/pip-uv-preference.py"
+description = "Block pip/pip3 in favor of uv"
