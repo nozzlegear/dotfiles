@@ -7,6 +7,9 @@ secrets.fish
 .secrets.fish
 *secret*
 
+# History files (nushell, fish, bash, etc.)
+history.txt
+
 # Files managed by Pure Fish
 .config/fish/functions/_pure*.fish
 .config/fish/functions/fish_mode_prompt.fish

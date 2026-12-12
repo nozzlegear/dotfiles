@@ -2,6 +2,7 @@
 .bunfig.toml
 .config/fish
 .config/jj/config.toml
+.config/nushell
 .config/nvim
 .config/pnpm/config.yaml
 .config/starship.toml
