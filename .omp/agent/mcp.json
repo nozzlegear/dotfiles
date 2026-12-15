@@ -37,6 +37,16 @@
         "stdio"
       ],
       "enabled": true
+    },
+    "xcode": {
+      "type": "stdio",
+      "command": "xcrun",
+      "args": [
+        "mcpbridge"
+      ]
     }
-  }
+  },
+  "disabledServers": [
+    "sentry"
+  ]
 }

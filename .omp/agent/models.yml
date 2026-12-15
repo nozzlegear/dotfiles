@@ -1,4 +1,14 @@
 providers:
+    optiq:
+        baseUrl: http://high-charity.local:8080/v1
+        api: openai-completions
+        auth: none
+        discovery:
+            type: openai-models-list
+        # Disable the stream timeouts for slow model response/compaction events
+        # https://github.com/can1357/oh-my-pi/blob/ff1fe5ffdd5da19201e3740a36d3d9b3190b7306/docs/environment-variables.md
+        streamIdleTimeoutMs: 0
+        streamFirstEventTimeoutSeconds: 0
     high-charity:
         baseUrl: http://high-charity.local:8072/v1
         apiKey: '!sops --config ~/.config/lnk/.sops.yaml decrypt --extract ''["providers"]["high-charity"]["apiKey_encrypted"]'' ~/.omp/agent/models.yml'
@@ -11,9 +21,93 @@ providers:
         # https://github.com/can1357/oh-my-pi/blob/ff1fe5ffdd5da19201e3740a36d3d9b3190b7306/docs/environment-variables.md
         streamIdleTimeoutMs: 0
         streamFirstEventTimeoutSeconds: 0
+        modelOverrides:
+            qwen-qwythos:
+                input:
+                    - text
+                    - image
+                compat:
+                    stripImageInput: false
+            qwenjamin:
+                input:
+                    - text
+                    - image
+                compat:
+                    stripImageInput: false
+            gemma:
+                input:
+                    - text
+                    - image
+                compat:
+                    stripImageInput: false
+            ternary-bonsai-2:
+                input:
+                    - text
+                    - image
+                compat:
+                    stripImageInput: false
+            ternary-bonsai-2:ternary-bonsai-2-thinking:
+                input:
+                    - text
+                    - image
+                compat:
+                    stripImageInput: false
+            ternary-bonsai-2:ternary-bonsai-2-instruct:
+                input:
+                    - text
+                    - image
+                compat:
+                    stripImageInput: false
+            qwen-fable:
+                input:
+                    - text
+                    - image
+                compat:
+                    stripImageInput: false
+            qwentai:
+                input:
+                    - text
+                    - image
+                compat:
+                    stripImageInput: false
     mistral:
         apiKey: '!sops --config ~/.config/lnk/.sops.yaml decrypt --extract ''["providers"]["mistral"]["apiKey_encrypted"]'' ~/.omp/agent/models.yml'
         apiKey_encrypted: ENC[AES256_GCM,data:SxySmk39+mx61Dk5AZeWQVvffUmalPZadp9EI4d5HYI=,iv:6/7LkyL/BaFpUYxtxTi2rFROJOC3V2BMy0kgu5M9poM=,tag:j+e7yZJ+4RGteV4uTGdlTw==,type:str]
+    openrouter-presets:
+        baseUrl: https://openrouter.ai/api/v1
+        api: openai-completions
+        apiKey: '!security find-generic-password -a "openrouter" -s "Openrouter API key" -w'
+        models:
+            - id: '@preset/qwen-mox'
+              name: OpenRouter Qwen Mox [Default]
+              reasoning: true
+              contextWindow: 262144
+              maxTokens: 32768
+            - id: '@preset/qwen-mox-coding'
+              name: OpenRouter Qwen Mox [Coding]
+              reasoning: true
+              contextWindow: 262144
+              maxTokens: 32768
+            - id: '@preset/qwenjamin'
+              name: OpenRouter Qwenjamin [Medium]
+              reasoning: true
+              contextWindow: 1000000
+              maxTokens: 65536
+              input:
+                - text
+                - image
+              compat:
+                stripImageInput: false
+            - id: '@preset/qwenjamin-high'
+              name: OpenRouter Qwenjamin [High]
+              reasoning: true
+              contextWindow: 1000000
+              maxTokens: 65536
+              input:
+                - text
+                - image
+              compat:
+                stripImageInput: false
 sops:
     age:
         - enc: |
@@ -46,6 +140,6 @@ sops:
             -----END AGE ENCRYPTED FILE-----
           recipient: age1dpz37wzxs2f46spey83hsv8ra9xkqr9c45gkhv6pjh43mtwp8ywqyv33hs
     encrypted_suffix: _encrypted
-    lastmodified: "2026-08-30T18:48:58Z"
-    mac: ENC[AES256_GCM,data:tbTTVmM2qQm7hAGzrvcrZ3HNHn/eXipM/Pm5JXB879dE7IJOTUoWUzKk3DGnaKC0kXEJcvTE6nmD84YRvteo16BVpDPPdcG7+KdjVmgJPpZc97eA+kMwq8n7Zmm6afB7YhQyDzMmDbOuqVRb6wR7hMQe60GUNtc8CulJtura7Xw=,iv:23uaVtNhwo/jI4Bj414kR0DCHc4wY4NlVOzNzYKBHXU=,tag:MXbG3dZhv0P1i+mOuuiQ3Q==,type:str]
+    lastmodified: "2026-11-05T18:58:00Z"
+    mac: ENC[AES256_GCM,data:55vY7mBD4Z92j9pFBYr+mToRnatNKwRQTpmsAeM2h13wXuR7nnK/REXhlUoaMlQwNv3dMsEkQTbpzYfO/5LethyrHIAgGhp7hAF3u+mYKevuPNbkYKVZbh9bVXRYqHOx/Acef888msWAx/zZppz469F8r32JVG6NzSPpxHtzrjM=,iv:WWAu66EIpBBokPEmMj8rnPfmZWeWkFJ8FxhROuf4rGI=,tag:lJ9cLtZEnvCEZHzNyzoc6w==,type:str]
     version: 3.13.3

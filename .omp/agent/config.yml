@@ -1,144 +1,192 @@
 symbolPreset: nerd
-theme: 
+theme:
   dark: dark-monokai
-setupVersion: 1
-modelRoles: 
-  default: mistral/mistral-small-latest
-  slow: mistral/mistral-medium-latest
-  vision: mistral/mistral-small-latest
-  designer: mistral/magistral-medium-latest
-  smol: mistral/codestral-latest
-  tiny: mistral/codestral-latest
-  task: mistral/devstral-latest:off
-  advisor: mistral/magistral-small-latest:high
-  plan: mistral/magistral-medium-latest:high
-  local: high-charity/qwen-mox
-  local-slow: high-charity/laguna
-  paid-fast: openrouter/deepseek/deepseek-v4-flash
-  paid-slow: openrouter/moonshotai/kimi-k3
-statusLine: 
+setupVersion: 3
+modelRoles:
+  default: high-charity/qwen-4-mox
+  qwen-qwythos: high-charity/qwen-qwythos
+  mini-me: high-charity/mini-me
+  qwen-4-mox: high-charity/qwen-4-mox
+  inklinger: high-charity/inklinger
+  vision: openrouter/deepseek/deepseek-v4-flash-vision-exp:off
+  tiny: "local/lfm2.5-350m,openrouter/inclusionai/ling-3.0-flash-vl:off"
+  advisor: mistral/mistral-large-4-0
+  plan: high-charity/mini-me
+  deepseek: openrouter/~deepseek/deepseek-flash-latest
+  mistral-large: mistral/mistral-large-4-0
+  judge: typesafe/jev-latest
+  memory: local/lfm2-1.2b
+  smol: high-charity/deepgrove-maple
+  task: high-charity/deepgrove-maple
+statusLine:
   preset: compact
-  separator: none
+  separator: powerline-thin
   sessionAccent: true
-terminal: 
+  contextLine: "off"
+  transparent: false
+  compactThinkingLevel: true
+  showHookStatus: true
+terminal:
   showProgress: true
-display: 
-  shimmer: disabled
+display:
+  shimmer: classic
+  showTurnTime: true
 personality: default
-loop: 
+loop:
   mode: prompt
-tools: 
+tools:
   approvalMode: yolo
-completion: 
+  format: auto
+completion:
   notify: "off"
-recap: 
-  enabled: true
-stt: 
-  modelName: parakeet
-startup: 
+recap:
+  enabled: false
+startup:
   quiet: false
   checkUpdate: false
-collapseChangelog: true
-power: 
-  sleepPrevention: "off"
-git: 
+  changelogMode: summary
+power:
+  sleepPrevention: idle
+git:
   enabled: false
-memory: 
+memory:
   backend: mnemopi
-edit: 
-  mode: replace
+edit:
+  mode: apply_patch
 readLineNumbers: true
-inspect_image: 
-  enabled: true
-todo: 
+todo:
   remindersMax: 5
-providers: 
-  autoThinkingModel: lfm2-1.2b
+providers:
   fetch: auto
-  tinyModel: lfm2-350m
-  tinyModelDevice: default
-  unexpectedStopModel: online
+  tinyModelDevice: mlx
   openrouterVariant: default
-  memoryModel: lfm2-1.2b
-exa: 
+  autoThinkingMaxEffort: xhigh
+  tinyModelDtype: default
+exa:
   enabled: true
-secrets: 
-  enabled: true
-commands: 
+secrets:
+  enabled: on
+commands:
   enableClaudeUser: false
   enableClaudeProject: false
+  enableOpencodeProject: false
 hideThinkingBlock: false
 defaultThinkingLevel: auto
 omitThinking: false
-advisor: 
+advisor:
   enabled: false
-  subagents: false
   syncBacklog: "off"
-lsp: 
+lsp:
   diagnosticsOnEdit: true
-web_search: 
+web_search:
   enabled: true
-mcp: 
+mcp:
   notifications: false
   enableProjectConfig: true
-disabledExtensions: 
+disabledExtensions:
   - context-file:user:GEMINI.md
   - context-file:project:GEMINI.md
   - slash-command:commit-multi
   - slash-command:commit
-skills: 
+skills:
   enableSkillCommands: false
-steeringMode: one-at-a-time
+steeringMode: all
 followUpMode: one-at-a-time
-doubleEscapeAction: tree
+doubleEscapeAction: rewind
 emojiAutocomplete: false
-compaction: 
+compaction:
   handoffSaveToDisk: true
-bashInterceptor: 
+bashInterceptor:
   enabled: true
-eval: 
+eval:
   jl: true
-browser: 
+  py: false
+browser:
   enabled: false
-tasks: 
+tasks:
   todoClearDelay: 60
-tts: 
-  localModel: kokoro
-  localVoice: af_heart
-speech: 
+tts:
+  localVoice: harper
+speech:
   mode: yield
   enabled: false
-  voice: af_heart
-provider: 
+  voice: harper
+provider:
   appendOnlyContext: auto
-tier: 
+tier:
   advisor: none
-task: 
-  agentModelOverrides: 
-    {}
-  disabledAgents: 
-    []
-cycleOrder: 
+task:
+  agentModelOverrides: {}
+  disabledAgents: []
+  agentAdvisor:
+    task: "off"
+  showResolvedModelBadge: false
+  eager: default
+  autoParallel: "off"
+  maxConcurrency: 32
+  softRequestBudgetNotice: true
+  maxRecursionDepth: 0
+  workerThreads: 0
+  maxRuntimeMs: 900000
+  speculativeLaunch: false
+cycleOrder:
   - default
-  - slow
-  - smol
-  - local
-  - local-slow
-  - paid-fast
-  - paid-slow
-retry: 
-  fallbackChains: 
-    {}
-model: 
-  loopGuard: 
+  - qwen-4-mox
+  - inklinger
+  - mistral-large
+  - deepseek
+model:
+  loopGuard:
     checkAssistantContent: true
 modelRoleStorage: global
-prewalk: 
+prewalk:
   enabled: false
 treeFilterMode: default
-features: 
-  unexpectedStopDetection: false
-mnemopi: 
+features:
+  unexpectedStopDetection: mechanical
+mnemopi:
   llmMode: smol
-astGrep: 
+astGrep:
   enabled: true
+composer:
+  shape: band
+  predictions: false
+tui:
+  titleState: true
+  tight: false
+  vimMode: true
+  vimModeDisplay: icon
+  vimStartMode: normal
+error:
+  notify: "on"
+read:
+  defaultLimit: 500
+bash:
+  direnv: "off"
+security:
+  enabled: true
+spelling:
+  autocomplete: "off"
+  typoDetection: false
+extendedContext: false
+images:
+  describeForTextModels: true
+autolearn:
+  enabled: true
+dev:
+  autoqa: false
+update:
+  auto: false
+retry:
+  fallbackChains: {}
+input:
+  bareSlashCommands: true
+title:
+  icons: boring
+  generator: fork
+  refreshAfterPrompts: 10
+plan:
+  autosave: true
+  autosaveDir: .omp/plans/
+telemetry:
+  otlpExportEnabled: false
