@@ -10,7 +10,7 @@ def bw-require-usable [] {
     if $status == "unlocked" { return }
 
     if $status == "locked" {
-        if (is-terminal --stdin) { return }
+        if ($nu.is-interactive) { return }
         error make { msg: $BW_LOCKED_NON_TTY_HELP }
     }
 
