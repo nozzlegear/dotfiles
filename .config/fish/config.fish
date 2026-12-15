@@ -72,7 +72,9 @@ else if isMac
     # Set $i to the iCloud directory
     set -x i "$HOME/Library/Mobile Documents/com~apple~CloudDocs"
     # Use SecretAgent ssh agent
-    set -x SSH_AUTH_SOCK "$HOME/Library/Containers/com.maxgoedjen.Secretive.SecretAgent/Data/socket.ssh"
+    if not set -q SSH_AUTH_SOCK
+        set -x SSH_AUTH_SOCK "$HOME/Library/Containers/com.maxgoedjen.Secretive.SecretAgent/Data/socket.ssh"
+    end
 else
     alias clip 'xsel --clipboard'
 end
@@ -203,3 +205,6 @@ if not string match -q -- "$PNPM_HOME/bin" $PATH
   set -gx PATH "$PNPM_HOME/bin" $PATH
 end
 # pnpm end
+
+# Homebrew Bundle: use the global Brewfile managed by lnk
+set -gx HOMEBREW_BUNDLE_FILE "$HOME/.Brewfile"
