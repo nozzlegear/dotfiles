@@ -50,5 +50,6 @@
             "before": ["<leader>", "r", "r"],
             "commands": ["editor.action.rename"]
         }
-    ]
+    ],
+    "FSharp.suggestGitignore": false
 }
