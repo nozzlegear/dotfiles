@@ -193,4 +193,18 @@ require("lazy").setup({
             },
         },
     },
+    {
+        -- git-messenger.vim (local build): shows the commit/changeset that last
+        -- modified the line under the cursor in a floating popup. Deployed from
+        -- ~/Repos/vcs-messenger.neovim via `just install`.
+        dir = vim.fn.stdpath("config") .. "/lua/plugins/vcs-messenger",
+        init = function()
+            -- Suppress the default <Leader>gm mapping; <leader>h is bound below.
+            vim.g.git_messenger_no_default_mappings = true
+        end,
+        config = function()
+            vim.keymap.set("n", "<leader>h", "<Plug>(git-messenger)",
+                { desc = "Git/jj messenger: blame under cursor" })
+        end,
+    },
 })
