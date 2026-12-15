@@ -1,9 +1,8 @@
 ---
-name: jj-describe
 description: Analyze the changes in the current Jujutsu (jj) changeset and give it a clear, concise description with type and scope trailers. Use when the user asks to describe a change or commit.
 ---
 
-This command analyzes the changes in the current jj changeset and creates a clear, concise changeset description. It reviews the changes, categorizes the nature and scope, and then saves the description without asking for confirmation.
+This discusses how to analyze the changes in the current jj changeset and create a clear, concise changeset description. It reviews the changes, categorizes the nature and scope, and then saves the description without asking for confirmation.
 
 ## Target changeset
 

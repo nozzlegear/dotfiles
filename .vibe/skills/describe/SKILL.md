@@ -1,24 +1,25 @@
 ---
 name: describe
-description: Analyze the changes in a jj changeset and write a clear, concise description with type and scope trailers. Use when the user asks to describe a jj changeset (default @). Loads @~/.vibe/skills/jj-describe/SKILL.md for the full workflow.
+description: Analyze the changes in a jj changeset and write a clear, concise description with type and scope trailers. Use when the user asks to describe a jj changeset.
 user-invocable: true
 ---
 
-Read @~/.vibe/skills/jj-describe/SKILL.md and follow its instructions to analyze the target jj changeset (default `@`) and write a clear, concise description with type and scope trailers. Any additional instructions from the user (purpose of the changes, wording to use, etc.) apply on top.
+Read the [errata document](./errata.md) to analyze the changes in the current changeset (`@`) and write a clear, concise description with type and scope trailers.
 
-Run first:
+Current changeset state:
+!`jj status --no-pager`
 
-```bash
-jj status --no-pager
-jj diff --stat --no-pager -r @
-```
+Files changed in @:
+!`jj diff --stat --no-pager -r @`
 
-Confirm the description was applied with:
+Additional instructions (purpose of the changes, wording to use, etc.): $ARGUMENTS
 
-```bash
-jj log -G -r @ -T 'description'
-```
+You can read the description of the current jj changeset, and confirm that your description was applied, with this command:
 
-IMPORTANT: always use the jj changeset id, not the commit id. Commit ids are ephemeral in jj and change after each operation; changeset ids are stable. Using commit ids can cause the stack to diverge.
+`jj log -G -r @ -T 'description'`
 
-There is no jj tool — run jj via the shell.
+> ![IMPORTANT]
+> You **must** use the jj changeset id to reference , not the commit id. Commit ids are ephemeral in jj and will change after each operation, whereas changeset ids are stable. Furthermore, using commit ids can cause the stack to diverge, which is *not* what the user wants.
+
+> ![NOTE]
+> You need to read the errata document (~/.vibe/skills/describe/errata.md), then follow its instructions. To execute jj commands, you must use the bash tool – there is no jj tool, only the jj cli which must be executed via bash.

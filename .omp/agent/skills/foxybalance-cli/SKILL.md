@@ -1,6 +1,6 @@
 ---
 name: foxybalance-cli
-description: Use the FoxyBalance CLI (fb) to manage balances, transactions, recurring transactions, and transaction matching. Use when the user wants to view balance summaries, list/create/update/delete transactions, manage recurring transactions, or match transactions to recurring transactions.
+description: Use the FoxyBalance CLI (fb) to manage balances, transactions, recurring transactions, transaction matching, and cashflow forecasts. Use when the user wants to view balance summaries, list/create/update/delete transactions, manage recurring transactions, match transactions to recurring transactions, or forecast cashflow for a date range.
 ---
 
 # FoxyBalance CLI
@@ -39,6 +39,9 @@ fb recurring-transactions toggle <id-or-link> [--json]
 # Matching
 fb match suggestions [--json]
 fb match execute --transaction-id <tx-id-or-link> --recurring-transaction-id <rt-id-or-link> [--json]
+
+# Forecast
+fb forecast view [--start yyyy-MM-dd] [--end yyyy-MM-dd] [--override-balance <amt>] [--exclude <eventId>]... [--temp <spec>]... [--json]
 ```
 
 ## Command Details
@@ -165,6 +168,18 @@ Output includes a "Match Link" column showing the execute-match link href for ea
 - `--transaction-id <tx-id-or-link>`: Transaction ID or HATEOAS link href (required, must resolve to positive ID)
 - `--recurring-transaction-id <rt-id-or-link>`: Recurring transaction ID or HATEOAS link href (required, must resolve to positive ID)
 - `--json`: Output as JSON (includes HATEOAS links)
+
+### Forecast
+
+**`fb forecast view`** - Predict cashflow for a date range (same numbers as the web `/forecast` page)
+- `--start yyyy-MM-dd`: Forecast start date (default: today)
+- `--end yyyy-MM-dd`: Forecast end date (default: today + 30 days)
+- `--override-balance <amount>`: Override the computed starting balance
+- `--exclude <eventId>`: Exclude an event from the forecast by its Event ID (repeatable). Use the Event ID column from a previous `forecast view` output, e.g. `--exclude r45-2027-01-15` or `--exclude t123`. Excluded rows still render with `excluded: true` and a carried balance.
+- `--temp <spec>`: Add a temporary (forecast-only, never saved) recurring transaction (repeatable). Spec syntax: comma-separated `key=value` pairs — `name` (required), `amount` (required), `type=bill|income` (default `bill`), and exactly one schedule: `week=N,day=M` (week 1-4, day 0=Sunday..6=Saturday) / `date=D` (1-31) / `every=N,unit=day|week|month`, plus optional `start=yyyy-MM-dd` for interval schedules (defaults to today). Names containing `,` or `=` are unsupported.
+- `--json`: Output the full HAL resource as JSON (includes HATEOAS links)
+
+Output: a summary block (starting balance, income/bills in range, projected end-date balance), an ASCII line chart of the running balance, and a table with columns `Event ID | In Forecast | Date | Type | Description | Amount | Balance`.
 
 ## Usage Patterns
 
@@ -321,6 +336,19 @@ fb match execute --transaction-id /api/v1/transactions/12345 --recurring-transac
 ```bash
 fb transactions list --json
 fb balance view --json
+```
+
+### View a cashflow forecast for the next 30 days
+```bash
+fb forecast view
+```
+
+### Forecast a custom range, excluding an event and adding a temp item
+```bash
+fb forecast view --start 2027-01-01 --end 2027-03-31 \
+  --exclude r45-2027-01-15 --override-balance 5000 \
+  --temp "name=Gym,amount=120,type=bill,week=2,day=5" \
+  --temp "name=Contract,amount=2000,type=income,every=2,unit=week,start=2027-01-01"
 ```
 
 ## Notes
