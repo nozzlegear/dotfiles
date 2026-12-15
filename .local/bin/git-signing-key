@@ -1,0 +1,12 @@
+#!/bin/sh
+set -eu
+
+if [ -n "${SSH_CONNECTION:-}" ]; then
+    key_file="$HOME/.ssh/luminary-git-signing-key.pub"
+else
+    key_file="$HOME/.ssh/git-signing-key.pub"
+fi
+
+# Read one public-key line before printing, so a missing file fails cleanly.
+IFS= read -r key < "$key_file" || [ -n "${key:-}" ]
+printf 'key::%s\n' "$key"

@@ -11,6 +11,7 @@
 .gitconfig
 .gitignore_global
 .ideavimrc
+.local/bin/git-signing-key
 .local/share/nvim-jump/scripts/open.sh
 .local/share/nvim-jump/scripts/quickfix.sh
 .npmrc

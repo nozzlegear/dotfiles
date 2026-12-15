@@ -21,7 +21,6 @@
 [user]
 	email = joshua@nozzlegear.com
 	name = Joshua Harms
-	signingkey = 678CB5B8
 [credential]
     helper = osxkeychain
 [core]
@@ -32,6 +31,7 @@
 	excludesfile = /Users/nozzlegear/.gitignore_global
 [gpg]
 	program = gpg
+	format = ssh
 [diff]
     #external = delta
     colorMoved = default
@@ -97,3 +97,5 @@
 [filter "strip-yarn-timestamp"]
 	clean = sed '/^lastUpdateCheck/d'
 	smudge = cat
+[gpg "ssh"]
+	defaultKeyCommand = /Users/nozzlegear/.local/bin/git-signing-key

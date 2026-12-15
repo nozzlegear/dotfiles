@@ -5,10 +5,15 @@ name = "Joshua Harms"
 email = "joshua@nozzlegear.com"
 
 [signing]
-key = "678CB5B8"
-#behavior = "own"
 behavior = "keep"
-backend = "gpg"
+backend = "ssh"
+key = "~/.ssh/git-signing-key.pub"
+
+[[--scope]]
+--when.environments = ["SSH_CONNECTION"]
+
+[--scope.signing]
+key = "~/.ssh/luminary-git-signing-key.pub"
 
 [git]
 # Allows code forges to extract change-ids from commits, and allows jj to track changes across force pushes
