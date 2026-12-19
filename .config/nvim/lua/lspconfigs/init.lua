@@ -101,10 +101,21 @@ vim.lsp.config['theme_check'] = {
 
 -- sourcekit-lsp ships with nvim-lspconfig's new-style root_dir(bufnr, on_dir)
 -- so vim.lsp.enable attaches correctly without wrapping. The binary is the
--- swiftly proxy, which resolves to the Swiftly-managed toolchain (currently
--- Swift 6.4.1) so LSP features match the swiftc invoked from the shell, not
--- whatever Apple ships in /usr/bin.
---
+-- swiftly proxy when present, otherwise resolved through `swiftly run` so the
+-- in-use toolchain is used (currently Swift 6.4) even if ~/.swiftly/bin
+-- proxies are missing; falls back to PATH (e.g. /usr/bin/sourcekit-lsp).
+local function sourcekit_lsp_binary()
+    local proxy = vim.fs.joinpath(vim.env.HOME, ".swiftly/bin/sourcekit-lsp")
+    if vim.fn.executable(proxy) == 1 then
+        return proxy
+    end
+    local resolved = vim.fn.system({ "swiftly", "run", "which", "sourcekit-lsp" }):gsub("%s+", "")
+    if vim.v.shell_error == 0 and vim.fn.executable(resolved) == 1 then
+        return resolved
+    end
+    return "sourcekit-lsp"
+end
+
 -- SwiftPM binary-target dependencies (e.g. iroh-ffi's Iroh.xcframework) don't
 -- get their module search paths wired into the editor's build settings: the
 -- Swift wrapper module (IrohLib.swiftmodule) resolves only with an explicit
@@ -118,7 +129,7 @@ vim.lsp.config['theme_check'] = {
 vim.lsp.config['sourcekit'] = {
     cmd = function(dispatchers, config)
         local root = config.root_dir
-        local argv = { "/Users/nozzlegear/.swiftly/bin/sourcekit-lsp" }
+        local argv = { sourcekit_lsp_binary() }
         if root then
             local build_dirs = {
                 vim.fs.joinpath(root, ".build", "debug"),
