@@ -62,7 +62,6 @@ require("lazy").setup({
     --{ 'adelarsq/neoline.vim' },
     -- Dotnet
     { 'adelarsq/neofsharp.vim' },
-    --{ 'OmniSharp/omnisharp-vim' },
     -- A plugin to visualise and resolve merge conflicts in neovim
     {'akinsho/git-conflict.nvim', version = "*", config = true},
     -- Prettier quickfix/location list windows for NeoVim

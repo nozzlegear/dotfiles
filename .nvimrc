@@ -119,9 +119,6 @@ let $FZF_DEFAULT_COMMAND = 'rg --files --ignore-vcs --hidden -g "!.git"'
 " Configure commenting function to add a space before each comment
 let g:NERDSpaceDelims = 1
 
-" Let omnisharp use net6.0
-"let g:OmniSharp_server_use_net6 = 1
-
 " Make <CR> to accept selected completion item or notify coc.nvim to format
 "inoremap <silent><expr> <CR> coc#pum#visible() ? coc#pum#confirm()
 "                              \: "\<C-g>u\<CR>\<c-r>=coc#on_enter()\<CR>"

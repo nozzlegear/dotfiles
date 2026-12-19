@@ -11,9 +11,8 @@ local function root_dir_from(...)
     end
 end
 
--- Native .NET server binaries (SharpLsp sidecars, fsautocomplete's dotnet-tool
--- apphost) use hostfxr to locate the runtime, and SharpLsp's sidecar shells out
--- to `dotnet` for MSBuild restore. init.lua pins DOTNET_ROOT, DOTNET_HOST_PATH
+-- Native .NET server binaries (SharpLsp's sidecars) use hostfxr to locate the
+-- runtime, and the sidecars shell out to `dotnet` for MSBuild restore. init.lua pins DOTNET_ROOT, DOTNET_HOST_PATH
 -- and PATH to dotnetup before this module loads; the same values are handed to
 -- the servers explicitly so their children do not resolve a different muxer
 -- from the environment they inherit.
@@ -28,7 +27,6 @@ local dotnet_env = {
 -- an unknown name resolves to a config with nil cmd and silently never attaches.
 vim.lsp.enable({
     "sharplsp",
-    "fsautocomplete",
     "cssls",
     "html",
     "taplo", -- Toml LSP server
@@ -80,22 +78,15 @@ vim.lsp.config['docker_language_server'] = {
     capabilities = require("cmp_nvim_lsp").default_capabilities(),
 }
 
+-- SharpLsp handles both C# and F# from one process (Rust host + Roslyn/FCS
+-- sidecars, F# via FSharp.Compiler.Service). The F# sidecar loads every
+-- .fsproj of the solution (issue #165, fixed in 0.31+), verified on 0.41.2
+-- against multi-project solutions, so fsautocomplete is not needed alongside.
 vim.lsp.config['sharplsp'] = {
     cmd = { "/Users/nozzlegear/opt/sharplsp/sharplsp" },
     cmd_env = dotnet_env,
     root_dir = root_dir_from("*.sln", "*.slnx", "*.csproj", "*.fsproj"),
-    filetypes = { "csharp", "cs", "csproj", "razor" },
-    capabilities = require("cmp_nvim_lsp").default_capabilities(),
-}
-
--- fsautocomplete is a dotnetup-managed global tool (dotnet tool install -g
--- fsautocomplete), installed outside mason so it tracks the same SDK as the
--- dotnetup-managed `dotnet` rather than a Homebrew one.
-vim.lsp.config['fsautocomplete'] = {
-    cmd = { "/Users/nozzlegear/.dotnet/tools/fsautocomplete" },
-    cmd_env = dotnet_env,
-    root_dir = root_dir_from("*.sln", "*.slnx", "*.fsproj"),
-    filetypes = { "fsharp", "fsx", "fsi", "fsproj" },
+    filetypes = { "csharp", "cs", "csproj", "razor", "fsharp", "fsx", "fsi", "fsproj" },
     capabilities = require("cmp_nvim_lsp").default_capabilities(),
 }
 
